@@ -26,7 +26,8 @@
       "Back to the app directory",
       "Review the operations evidence guide",
       "Zion App Network"
-    ]
+    ],
+    "dispatchExample": "Fictional dispatch example: the nearest technician may not qualify"
   },
   "pt-BR": {
     "route": "pt-br",
@@ -55,7 +56,8 @@
       "Voltar ao diretório de apps",
       "Ler o exemplo de carga de trabalho",
       "Rede de apps Zion"
-    ]
+    ],
+    "dispatchExample": "Exemplo fictício de despacho: o técnico mais próximo pode não ter a qualificação necessária"
   },
   "es": {
     "route": "es",
@@ -84,7 +86,8 @@
       "Volver al directorio de apps",
       "Leer el ejemplo de carga de trabajo",
       "Red de apps Zion"
-    ]
+    ],
+    "dispatchExample": "Ejemplo ficticio de asignación: el técnico más cercano puede no tener la cualificación necesaria"
   },
   "fr": {
     "route": "fr",
@@ -113,7 +116,8 @@
       "Revenir à l’annuaire d’applications",
       "Lire l’exemple de charge de travail",
       "Réseau d’applications Zion"
-    ]
+    ],
+    "dispatchExample": "Exemple fictif d’affectation : le technicien le plus proche n’a pas forcément les qualifications requises"
   },
   "de": {
     "route": "de",
@@ -142,6 +146,7 @@
       "Zurück zum App-Verzeichnis",
       "Beispiel zur Arbeitslast lesen",
       "Zion-App-Netzwerk"
-    ]
+    ],
+    "dispatchExample": "Fiktives Einsatzbeispiel: Die nächstgelegene Fachkraft ist nicht immer qualifiziert"
   }
 }

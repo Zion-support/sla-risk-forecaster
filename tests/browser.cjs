@@ -25,11 +25,14 @@ async function main(){
   for(const width of [390,1366])for(const [lang,l] of Object.entries(data)){
    const page=await browser.newPage({viewport:{width,height:768}});
    const guide=network+l.guide, dir=network+'directory-'+l.directory+'.html';
+   const dispatchDoc=site+'/smart-dispatch-optimizer/'+(l.route?'index-'+l.route+'.html':'');
+   const dispatch=dispatchDoc+'#dispatch-example';
    const networkTraffic=[];
    await page.route('**/*',req=>{
     const u=req.request().url();
     networkTraffic.push(u);
     if(files[u])return req.fulfill({contentType:'text/html; charset=utf-8',body:files[u]});
+    if(u===dispatchDoc)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h2 id="dispatch-example" tabindex="-1">Dispatch example fixture</h2></main></html>'});
     if(u===guide.split('#')[0]||u===dir)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="before-work">Destination fixture</h1></main></html>'});
     return req.abort();
    });
@@ -68,11 +71,19 @@ async function main(){
    await page.locator('#same-guide').press('Enter');
    await page.waitForURL(guide);assert.equal(await page.locator('html').getAttribute('lang'),lang);
    await page.goBack();
+   await page.locator('#directory-return').press('Tab');
+   assert.equal(await page.locator(':focus').getAttribute('id'),'dispatch-example-link');
+   assert.equal(await page.locator(':focus').getAttribute('href'),dispatch);
+   assert.equal(await page.locator(':focus').getAttribute('hreflang'),lang);
+   await Promise.all([page.waitForURL(dispatch),page.keyboard.press('Enter')]);
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   await page.waitForFunction(()=>document.activeElement?.id==='dispatch-example',undefined,{timeout:5000});
+   await page.goBack();
    for(const [k,v] of Object.entries(data)){
     assert.equal(await page.locator('nav a[hreflang="'+k+'"]').evaluate(e=>e.href),url(v));
     assert.equal(await page.locator('link[rel=alternate][hreflang="'+k+'"]').getAttribute('href'),url(v));
    }
-   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]));
+   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc));
    console.log(lang+' '+width+'px: 10 numeric cases, no network, native keyboard/links OK');
    await page.close();
   }
