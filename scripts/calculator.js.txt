@@ -1,0 +1,18 @@
+(() => {
+ const d=document;
+ const read=id=>d.getElementById(id).value;
+ d.getElementById('forecast').addEventListener('click',()=>{
+  const o=+read('o'),t=+read('t'),r=+read('r');
+  // The original arithmetic, cap and cutoffs remain unchanged.
+  const load=o*r/(t*8),risk=Math.min(98,Math.round(load*45));
+  const band=risk>60?'high':risk>30?'medium':'low';
+  const mark=risk>60?'🔴':risk>30?'🟡':'🟢';
+  const invalid=['o','t','r'].some(id=>read(id)==='')||![o,t,r,load,risk].every(Number.isFinite)||o<0||t<=0||r<0;
+  const out=d.getElementById('out'), rawRatio=load.toFixed(2);
+  const invalidMessage=out.getAttribute('data-invalid-message');
+  const loc=d.documentElement.lang;
+  const visibleRatio=loc==='en'?rawRatio:rawRatio.replace('.',',');
+  Object.assign(out.dataset,{rawRatio,rawRisk:String(risk),band,invalid:String(invalid)});
+  out.textContent=[out.dataset.ratio+': '+visibleRatio+' '+out.dataset.capacity,out.dataset.index+': '+risk+'% '+(invalid?'':mark),invalid?invalidMessage:out.dataset.options+': '+out.dataset[band],out.dataset.contact+': commercial@ziontechgroup.com'].join('\n');
+ });
+})();
