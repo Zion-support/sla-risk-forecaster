@@ -20,6 +20,7 @@ for(const [lang,l] of Object.entries(data)){
   '<div class="by-input" aria-describedby="input-help"><label>'+open+': <input id="o" type="number" value="45"></label><label>'+tech+': <input id="t" type="number" value="6"></label><label>'+hours+': <input id="r" type="number" value="5"></label></div>',
   '<button id="forecast" type="button">'+calculate+'</button><div id="out" role="status" aria-live="polite" '+Object.entries(result).map(([k,v])=>'data-'+k+'="'+v+'"').join(' ')+'></div></section>',
   '<p><a id="same-guide" href="'+network+l.guide+'" hreflang="'+lang+'">'+guide+'</a></p><p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+dir+'</a></p>',
+  '<p><a id="dispatch-example-link" href="'+site+'/smart-dispatch-optimizer/'+route(l)+'#dispatch-example" hreflang="'+lang+'">'+esc(l.dispatchExample)+'</a></p>',
   '</main><footer><p><a href="'+site+'/apps/">← '+hub+'</a> · <a href="'+repo+'">GitHub</a> · <a href="'+site+'/sla-forecast-guardian/">SLA Guardian</a></p></footer>',
   '<script>'+runtime+'</script>','</body>','</html>',''].join('\n');
  const out=new URL('../'+(route(l)||'index.html'),import.meta.url);
