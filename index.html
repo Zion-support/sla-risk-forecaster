@@ -1,1 +1,43 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>SLA Risk Forecaster</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;background:#0d1117;color:#e6edf3;max-width:720px;margin:auto;padding:2rem}h1{color:#58a6ff}a{color:#58a6ff}input{padding:.5rem;width:110px}button{background:#1f6feb;color:#fff;border:0;padding:.6rem 1rem;border-radius:8px}#out{margin-top:1rem;background:#161b22;padding:1rem;border-radius:8px;white-space:pre-wrap}</style></head><body><h1>📉 SLA Risk Forecaster</h1><p>Portfolio-level SLA breach forecast.</p><label>Open tickets: <input id="o" type="number" value="45"></label> <label>Techs available: <input id="t" type="number" value="6"></label> <label>Avg resolution (h): <input id="r" type="number" value="5"></label> <button onclick="go()">Forecast</button><div id="out"></div><script>function go(){const o=+document.getElementById('o').value,t=+document.getElementById('t').value,r=+document.getElementById('r').value;const load=o*r/(t*8),risk=Math.min(98,Math.round(load*45));document.getElementById('out').textContent=`Workload ratio: ${load.toFixed(2)}x capacity\n7-day breach risk: ${risk}% ${risk>60?'🔴':risk>30?'🟡':'🟢'}\nRecommended interventions: ${risk>60?'add 2 contractors, escalate P1 backlog, freeze non-urgent changes':risk>30?'rebalance queues, monitor aging tickets':'standard operations'}\n\nEnterprise SLA forecasting: commercial@ziontechgroup.com`}</script><p><a href="https://ziontechgroup.com/apps/">← Zion App Network</a> · <a href="https://github.com/Zion-support/sla-risk-forecaster">GitHub</a> · <a href="https://ziontechgroup.com/sla-forecast-guardian/">SLA Guardian</a></p></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLA Risk Forecaster | Zion Tech Group</title>
+<meta name="description" content="A local planning heuristic. It compares estimated ticket hours with one eight-hour shift per available technician. The seven-day index is not a calibrated probability or an SLA guarantee. Results do not authorize staffing, dispatch or operational changes.">
+<link rel="canonical" href="https://ziontechgroup.com/sla-risk-forecaster/">
+<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/sla-risk-forecaster/">
+<link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/sla-risk-forecaster/index-pt-br.html">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/sla-risk-forecaster/index-es.html">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/sla-risk-forecaster/index-fr.html">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/sla-risk-forecaster/index-de.html">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/sla-risk-forecaster/">
+<style>body{font:16px/1.55 system-ui,sans-serif;margin:auto;max-width:720px;padding:clamp(18px,4vw,32px);background:#0d1117;color:#e6edf3;overflow-wrap:anywhere}h1,a{color:#8dc7ff}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #a4d7ff;outline-offset:3px}nav,.by-input{display:flex;flex-wrap:wrap;gap:8px 16px}.by-input label{display:flex;flex-direction:column;gap:4px;flex:1 1 180px}nav [aria-current]{font-weight:700}input{width:100%;max-width:160px;box-sizing:border-box;padding:.5rem}button{background:#1f6feb;color:#fff;border:0;padding:.6rem 1rem;border-radius:8px;margin-top:14px}#out{margin-top:1rem;background:#161b22;padding:1rem;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<header><h1>SLA Risk Forecaster</h1><p>A local planning heuristic. It compares estimated ticket hours with one eight-hour shift per available technician. The seven-day index is not a calibrated probability or an SLA guarantee. Results do not authorize staffing, dispatch or operational changes.</p><nav aria-label="Languages"><a hreflang="en" lang="en" href="./" aria-current="page">English</a><a hreflang="pt-BR" lang="pt-BR" href="./index-pt-br.html">Português (Brasil)</a><a hreflang="es" lang="es" href="./index-es.html">Español</a><a hreflang="fr" lang="fr" href="./index-fr.html">Français</a><a hreflang="de" lang="de" href="./index-de.html">Deutsch</a></nav></header>
+<main><section aria-labelledby="workload-calculator"><h2 id="workload-calculator" tabindex="-1">Illustrative workload check</h2><p id="input-help">Use zero or more tickets and hours, and more than zero technicians. Blank, negative or zero-capacity inputs can produce an unusable number; do not act on it.</p>
+<div class="by-input" aria-describedby="input-help"><label>Open tickets: <input id="o" type="number" value="45"></label><label>Techs available: <input id="t" type="number" value="6"></label><label>Average resolution (hours): <input id="r" type="number" value="5"></label></div>
+<button id="forecast" type="button">Forecast</button><div id="out" role="status" aria-live="polite" data-ratio="Workload ratio" data-capacity="× capacity" data-index="Illustrative seven-day index" data-options="Options to discuss, not actions" data-high="Review whether additional staffing would help, review the priority backlog, and discuss deferring non-urgent changes." data-medium="Discuss balancing queues and monitoring aging tickets." data-low="Review whether current operations remain appropriate." data-invalid-message="Input issue: enter non-negative ticket counts and hours, and positive staffing. The raw calculation is shown for transparency, not for decision-making." data-contact="Enterprise SLA forecasting"></div></section>
+<p><a id="same-guide" href="https://ziontechgroup.com/zion-app-network/app-network-operations-evidence-checklist-2026.html#before-work" hreflang="en">Review the operations evidence guide</a></p><p><a id="directory-return" href="https://ziontechgroup.com/zion-app-network/directory-en.html" hreflang="en">Back to the app directory</a></p>
+</main><footer><p><a href="https://ziontechgroup.com/apps/">← Zion App Network</a> · <a href="https://github.com/Zion-support/sla-risk-forecaster">GitHub</a> · <a href="https://ziontechgroup.com/sla-forecast-guardian/">SLA Guardian</a></p></footer>
+<script>(() => {
+ const d=document;
+ const read=id=>d.getElementById(id).value;
+ d.getElementById('forecast').addEventListener('click',()=>{
+  const o=+read('o'),t=+read('t'),r=+read('r');
+  // The original arithmetic, cap and cutoffs remain unchanged.
+  const load=o*r/(t*8),risk=Math.min(98,Math.round(load*45));
+  const band=risk>60?'high':risk>30?'medium':'low';
+  const mark=risk>60?'🔴':risk>30?'🟡':'🟢';
+  const invalid=['o','t','r'].some(id=>read(id)==='')||![o,t,r,load,risk].every(Number.isFinite)||o<0||t<=0||r<0;
+  const out=d.getElementById('out'), rawRatio=load.toFixed(2);
+  const invalidMessage=out.getAttribute('data-invalid-message');
+  const loc=d.documentElement.lang;
+  const visibleRatio=loc==='en'?rawRatio:rawRatio.replace('.',',');
+  Object.assign(out.dataset,{rawRatio,rawRisk:String(risk),band,invalid:String(invalid)});
+  out.textContent=[out.dataset.ratio+': '+visibleRatio+' '+out.dataset.capacity,out.dataset.index+': '+risk+'% '+(invalid?'':mark),invalid?invalidMessage:out.dataset.options+': '+out.dataset[band],out.dataset.contact+': commercial@ziontechgroup.com'].join('\n');
+ });
+})();</script>
+</body>
+</html>

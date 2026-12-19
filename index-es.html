@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicador de riesgo de SLA | Zion Tech Group</title>
+<meta name="description" content="Heurística local de planificación. Compara las horas estimadas de las incidencias con un turno de ocho horas por técnico disponible. El índice de siete días no es una probabilidad calibrada ni una garantía de SLA. El resultado no autoriza contratar, movilizar ni cambiar la operación.">
+<link rel="canonical" href="https://ziontechgroup.com/sla-risk-forecaster/index-es.html">
+<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/sla-risk-forecaster/">
+<link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/sla-risk-forecaster/index-pt-br.html">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/sla-risk-forecaster/index-es.html">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/sla-risk-forecaster/index-fr.html">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/sla-risk-forecaster/index-de.html">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/sla-risk-forecaster/">
+<style>body{font:16px/1.55 system-ui,sans-serif;margin:auto;max-width:720px;padding:clamp(18px,4vw,32px);background:#0d1117;color:#e6edf3;overflow-wrap:anywhere}h1,a{color:#8dc7ff}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #a4d7ff;outline-offset:3px}nav,.by-input{display:flex;flex-wrap:wrap;gap:8px 16px}.by-input label{display:flex;flex-direction:column;gap:4px;flex:1 1 180px}nav [aria-current]{font-weight:700}input{width:100%;max-width:160px;box-sizing:border-box;padding:.5rem}button{background:#1f6feb;color:#fff;border:0;padding:.6rem 1rem;border-radius:8px;margin-top:14px}#out{margin-top:1rem;background:#161b22;padding:1rem;border-radius:8px;white-space:pre-wrap}</style>
+</head>
+<body>
+<header><h1>Indicador de riesgo de SLA</h1><p>Heurística local de planificación. Compara las horas estimadas de las incidencias con un turno de ocho horas por técnico disponible. El índice de siete días no es una probabilidad calibrada ni una garantía de SLA. El resultado no autoriza contratar, movilizar ni cambiar la operación.</p><nav aria-label="Idiomas"><a hreflang="en" lang="en" href="./">English</a><a hreflang="pt-BR" lang="pt-BR" href="./index-pt-br.html">Português (Brasil)</a><a hreflang="es" lang="es" href="./index-es.html" aria-current="page">Español</a><a hreflang="fr" lang="fr" href="./index-fr.html">Français</a><a hreflang="de" lang="de" href="./index-de.html">Deutsch</a></nav></header>
+<main><section aria-labelledby="workload-calculator"><h2 id="workload-calculator" tabindex="-1">Comprobación ilustrativa de la carga de trabajo</h2><p id="input-help">Introduce cero o más incidencias y horas, y más de cero técnicos. Los campos vacíos, negativos o con capacidad cero pueden dar un resultado inutilizable; no decidas a partir de él.</p>
+<div class="by-input" aria-describedby="input-help"><label>Incidencias abiertas: <input id="o" type="number" value="45"></label><label>Técnicos disponibles: <input id="t" type="number" value="6"></label><label>Tiempo medio de resolución (horas): <input id="r" type="number" value="5"></label></div>
+<button id="forecast" type="button">Calcular indicador</button><div id="out" role="status" aria-live="polite" data-ratio="Relación carga/capacidad" data-capacity="× la capacidad" data-index="Índice ilustrativo de siete días" data-options="Opciones para debatir, no acciones" data-high="Valora con el equipo si conviene reforzar la plantilla, revisar las incidencias prioritarias y posponer cambios no urgentes." data-medium="Debate cómo equilibrar las colas y vigilar las incidencias más antiguas." data-low="Comprueba que la operación actual sigue siendo adecuada." data-invalid-message="Datos no válidos: introduce incidencias y horas no negativas y capacidad positiva. Se muestra el cálculo bruto por transparencia, no para tomar decisiones." data-contact="Planificación empresarial de SLA"></div></section>
+<p><a id="same-guide" href="https://ziontechgroup.com/zion-app-network/field/es/sla-risk-forecaster.html" hreflang="es">Leer el ejemplo de carga de trabajo</a></p><p><a id="directory-return" href="https://ziontechgroup.com/zion-app-network/directory-es.html" hreflang="es">Volver al directorio de apps</a></p>
+</main><footer><p><a href="https://ziontechgroup.com/apps/">← Red de apps Zion</a> · <a href="https://github.com/Zion-support/sla-risk-forecaster">GitHub</a> · <a href="https://ziontechgroup.com/sla-forecast-guardian/">SLA Guardian</a></p></footer>
+<script>(() => {
+ const d=document;
+ const read=id=>d.getElementById(id).value;
+ d.getElementById('forecast').addEventListener('click',()=>{
+  const o=+read('o'),t=+read('t'),r=+read('r');
+  // The original arithmetic, cap and cutoffs remain unchanged.
+  const load=o*r/(t*8),risk=Math.min(98,Math.round(load*45));
+  const band=risk>60?'high':risk>30?'medium':'low';
+  const mark=risk>60?'🔴':risk>30?'🟡':'🟢';
+  const invalid=['o','t','r'].some(id=>read(id)==='')||![o,t,r,load,risk].every(Number.isFinite)||o<0||t<=0||r<0;
+  const out=d.getElementById('out'), rawRatio=load.toFixed(2);
+  const invalidMessage=out.getAttribute('data-invalid-message');
+  const loc=d.documentElement.lang;
+  const visibleRatio=loc==='en'?rawRatio:rawRatio.replace('.',',');
+  Object.assign(out.dataset,{rawRatio,rawRisk:String(risk),band,invalid:String(invalid)});
+  out.textContent=[out.dataset.ratio+': '+visibleRatio+' '+out.dataset.capacity,out.dataset.index+': '+risk+'% '+(invalid?'':mark),invalid?invalidMessage:out.dataset.options+': '+out.dataset[band],out.dataset.contact+': commercial@ziontechgroup.com'].join('\n');
+ });
+})();</script>
+</body>
+</html>
