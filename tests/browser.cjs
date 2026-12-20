@@ -27,13 +27,14 @@ async function main(){
    const guide=network+l.guide, dir=network+'directory-'+l.directory+'.html';
    const dispatchDoc=site+'/smart-dispatch-optimizer/'+(l.route?'index-'+l.route+'.html':'');
    const dispatch=dispatchDoc+'#dispatch-example';
+   const catalog=site+({'en':'/apps/','pt-BR':'/pt/apps/','es':'/es/apps/','fr':'/fr/apps/','de':'/de/apps/'})[lang];
    const networkTraffic=[];
    await page.route('**/*',req=>{
     const u=req.request().url();
     networkTraffic.push(u);
     if(files[u])return req.fulfill({contentType:'text/html; charset=utf-8',body:files[u]});
     if(u===dispatchDoc)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h2 id="dispatch-example" tabindex="-1">Dispatch example fixture</h2></main></html>'});
-    if(u===guide.split('#')[0]||u===dir)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="before-work">Destination fixture</h1></main></html>'});
+    if(u===guide.split('#')[0]||u===dir||u===catalog)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="before-work">Destination fixture</h1></main></html>'});
     return req.abort();
    });
    assert.equal((await page.goto(url(l)+'#workload-calculator')).status(),200);
@@ -83,8 +84,21 @@ async function main(){
     assert.equal(await page.locator('nav a[hreflang="'+k+'"]').evaluate(e=>e.href),url(v));
     assert.equal(await page.locator('link[rel=alternate][hreflang="'+k+'"]').getAttribute('href'),url(v));
    }
-   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc));
-   console.log(lang+' '+width+'px: 10 numeric cases, no network, native keyboard/links OK');
+   // Verify the original sequential Tab route from a fresh fragment entry.
+   await page.goto('about:blank');
+   assert.equal((await page.goto(url(l)+'#workload-calculator')).status(),200);
+   await page.waitForFunction(()=>document.activeElement?.id==='workload-calculator',undefined,{timeout:5000});
+   for(const id of ['o','t','r','forecast','same-guide','directory-return','dispatch-example-link','apps-catalog']){
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').getAttribute('id'),id);
+   }
+   assert.equal(await page.locator('#apps-catalog').getAttribute('href'),catalog);
+   assert.equal(await page.locator('#apps-catalog').getAttribute('hreflang'),lang);
+   assert.equal(await page.locator('#apps-catalog').innerText(),'← '+l.copy[20]);
+   await Promise.all([page.waitForURL(catalog),page.keyboard.press('Enter')]);
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog));
+   console.log(lang+' '+width+'px: 10 numeric cases, no network, native keyboard/guide/directory/dispatch and same-language catalog OK');
    await page.close();
   }
  }finally{await browser.close();}

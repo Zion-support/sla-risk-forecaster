@@ -14,6 +14,7 @@ for(const [lang,l] of Object.entries(data)){
  const seo=Object.entries(data).map(([k,v])=>'<link rel="alternate" hreflang="'+k+'" href="'+base+route(v)+'">');
  const links=Object.entries(data).map(([k,v])=>'<a hreflang="'+k+'" lang="'+k+'" href="./'+route(v)+'"'+(k===lang?' aria-current="page"':'')+'>'+esc(v.language)+'</a>');
  const result={ratio,capacity,index,options,high,medium,low,'invalid-message':invalid,contact};
+ const catalog=site+(lang==='en'?'':'/'+l.directory)+'/apps/';
  const html=['<!doctype html>','<html lang="'+lang+'">','<head>','<meta charset="utf-8">','<meta name="viewport" content="width=device-width, initial-scale=1">','<title>'+title+' | Zion Tech Group</title>','<meta name="description" content="'+intro+'">','<link rel="canonical" href="'+base+route(l)+'">',...seo,'<link rel="alternate" hreflang="x-default" href="'+base+'">','<style>'+css+'</style>','</head>','<body>',
   '<header><h1>'+title+'</h1><p>'+intro+'</p><nav aria-label="'+nav+'">'+links.join('')+'</nav></header>',
   '<main><section aria-labelledby="workload-calculator"><h2 id="workload-calculator" tabindex="-1">'+heading+'</h2><p id="input-help">'+help+'</p>',
@@ -21,7 +22,7 @@ for(const [lang,l] of Object.entries(data)){
   '<button id="forecast" type="button">'+calculate+'</button><div id="out" role="status" aria-live="polite" '+Object.entries(result).map(([k,v])=>'data-'+k+'="'+v+'"').join(' ')+'></div></section>',
   '<p><a id="same-guide" href="'+network+l.guide+'" hreflang="'+lang+'">'+guide+'</a></p><p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+dir+'</a></p>',
   '<p><a id="dispatch-example-link" href="'+site+'/smart-dispatch-optimizer/'+route(l)+'#dispatch-example" hreflang="'+lang+'">'+esc(l.dispatchExample)+'</a></p>',
-  '</main><footer><p><a href="'+site+'/apps/">← '+hub+'</a> · <a href="'+repo+'">GitHub</a> · <a href="'+site+'/sla-forecast-guardian/">SLA Guardian</a></p></footer>',
+  '</main><footer><p><a id="apps-catalog" href="'+catalog+'" hreflang="'+lang+'">← '+hub+'</a> · <a href="'+repo+'">GitHub</a> · <a href="'+site+'/sla-forecast-guardian/">SLA Guardian</a></p></footer>',
   '<script>'+runtime+'</script>','</body>','</html>',''].join('\n');
  const out=new URL('../'+(route(l)||'index.html'),import.meta.url);
  if(process.argv.includes('--check')){if(readFileSync(out,'utf8')!==html)throw Error('Refresh '+out.pathname);}else writeFileSync(out,html);
