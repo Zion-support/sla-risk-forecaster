@@ -28,7 +28,8 @@
       "Zion App Network"
     ],
     "dispatchExample": "Fictional dispatch example: the nearest technician may not qualify",
-    "guardian": "Check a ticket deadline"
+    "guardian": "Check a ticket deadline",
+    "triageGuide": "If ticket scope or impact is unclear, review the evidence before estimating workload"
   },
   "pt-BR": {
     "route": "pt-br",
@@ -59,7 +60,8 @@
       "Rede de apps Zion"
     ],
     "dispatchExample": "Exemplo fictício de despacho: o técnico mais próximo pode não ter a qualificação necessária",
-    "guardian": "Confira o prazo de um chamado"
+    "guardian": "Confira o prazo de um chamado",
+    "triageGuide": "Se o escopo ou o impacto do chamado não estiver claro, revise as evidências antes de estimar a carga de trabalho"
   },
   "es": {
     "route": "es",
@@ -90,7 +92,8 @@
       "Red de apps Zion"
     ],
     "dispatchExample": "Ejemplo ficticio de asignación: el técnico más cercano puede no tener la cualificación necesaria",
-    "guardian": "Comprueba el plazo de un ticket"
+    "guardian": "Comprueba el plazo de un ticket",
+    "triageGuide": "Si el alcance o el impacto del ticket no está claro, revisa las evidencias antes de estimar la carga de trabajo"
   },
   "fr": {
     "route": "fr",
@@ -121,7 +124,8 @@
       "Réseau d’applications Zion"
     ],
     "dispatchExample": "Exemple fictif d’affectation : le technicien le plus proche n’a pas forcément les qualifications requises",
-    "guardian": "Vérifier le délai d’un ticket"
+    "guardian": "Vérifier le délai d’un ticket",
+    "triageGuide": "Si le périmètre ou l’impact du ticket est incertain, vérifiez les éléments de preuve avant d’estimer la charge de travail"
   },
   "de": {
     "route": "de",
@@ -152,6 +156,7 @@
       "Zion-App-Netzwerk"
     ],
     "dispatchExample": "Fiktives Einsatzbeispiel: Die nächstgelegene Fachkraft ist nicht immer qualifiziert",
-    "guardian": "Ticketfrist prüfen"
+    "guardian": "Ticketfrist prüfen",
+    "triageGuide": "Wenn Umfang oder Auswirkungen eines Tickets unklar sind, prüfen Sie vor der Aufwandsschätzung die Nachweise"
   }
 }

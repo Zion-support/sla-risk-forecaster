@@ -21,7 +21,7 @@ for(const [lang,l] of Object.entries(data)){
   '<main><section aria-labelledby="workload-calculator"><h2 id="workload-calculator" tabindex="-1">'+heading+'</h2><p id="input-help">'+help+'</p>',
   '<div class="by-input" aria-describedby="input-help"><label>'+open+': <input id="o" type="number" value="45"></label><label>'+tech+': <input id="t" type="number" value="6"></label><label>'+hours+': <input id="r" type="number" value="5"></label></div>',
   '<button id="forecast" type="button">'+calculate+'</button><div id="out" role="status" aria-live="polite" '+Object.entries(result).map(([k,v])=>'data-'+k+'="'+v+'"').join(' ')+'></div></section>',
-  '<p><a id="same-guide" href="'+network+l.guide+'" hreflang="'+lang+'">'+guide+'</a></p><p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+dir+'</a></p>',
+  '<p><a id="same-guide" href="'+network+l.guide+'" hreflang="'+lang+'">'+guide+'</a></p><p><a id="triage-evidence-link" href="'+site+'/ticket-triage-ai/'+route(l)+'#triage-example" hreflang="'+lang+'">'+esc(l.triageGuide)+'</a></p><p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+dir+'</a></p>',
   '<p><a id="dispatch-example-link" href="'+site+'/smart-dispatch-optimizer/'+route(l)+'#dispatch-example" hreflang="'+lang+'">'+esc(l.dispatchExample)+'</a></p>',
   '</main><footer><p><a id="apps-catalog" href="'+catalog+'" hreflang="'+lang+'">← '+hub+'</a> · <a href="'+repo+'">GitHub</a> · <a id="sla-guardian" href="'+guardian+'" hreflang="'+lang+'">'+esc(l.guardian)+'</a></p></footer>',
   '<script>'+runtime+'</script>','</body>','</html>',''].join('\n');

@@ -47,7 +47,21 @@ function checkGuardianStatic(){
   console.log(lang+': exact native Guardian link and footer order OK');
  }
 }
+const triageLabels={"en":"If ticket scope or impact is unclear, review the evidence before estimating workload","pt-BR":"Se o escopo ou o impacto do chamado não estiver claro, revise as evidências antes de estimar a carga de trabalho","es":"Si el alcance o el impacto del ticket no está claro, revisa las evidencias antes de estimar la carga de trabajo","fr":"Si le périmètre ou l’impact du ticket est incertain, vérifiez les éléments de preuve avant d’estimer la charge de travail","de":"Wenn Umfang oder Auswirkungen eines Tickets unklar sind, prüfen Sie vor der Aufwandsschätzung die Nachweise"};
+function checkTriageStatic(){
+ for(const [lang,l] of Object.entries(data)){
+  const html=files[url(l)];
+  const main=html.match(/<main>[\s\S]*?<\/main>/)[0];
+  const href=site+'/ticket-triage-ai/'+(l.route?'index-'+l.route+'.html':'')+'#triage-example';
+  const links=[...main.matchAll(/<a id="triage-evidence-link" href="([^"]+)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(([,h,language,label])=>[h,language,label]),[[href,lang,triageLabels[lang]]],lang);
+  assert.deepEqual([...main.matchAll(/<a id="([^"]+)"/g)].map(x=>x[1]),['same-guide','triage-evidence-link','directory-return','dispatch-example-link'],lang);
+  assert.equal((html.match(/id="triage-evidence-link"/g)||[]).length,1,lang);
+ }
+ console.log('Five native triage evidence link contracts passed');
+}
 checkGuardianStatic();
+checkTriageStatic();
 const cases=[
  [['45','6','5'],'4.69','98','high',false],
  [['8','1','1'],'1.00','45','medium',false],
@@ -69,6 +83,8 @@ async function main(){
    const guide=network+l.guide, dir=network+'directory-'+l.directory+'.html';
    const dispatchDoc=site+'/smart-dispatch-optimizer/'+(l.route?'index-'+l.route+'.html':'');
    const dispatch=dispatchDoc+'#dispatch-example';
+   const triageDoc=site+'/ticket-triage-ai/'+(l.route?'index-'+l.route+'.html':'');
+   const triage=triageDoc+'#triage-example';
    const catalog=site+({'en':'/apps/','pt-BR':'/pt/apps/','es':'/es/apps/','fr':'/fr/apps/','de':'/de/apps/'})[lang];
    const guardian=guardianContracts[lang];
    const networkTraffic=[];
@@ -77,6 +93,7 @@ async function main(){
     networkTraffic.push(u);
     if(files[u])return req.fulfill({contentType:'text/html; charset=utf-8',body:files[u]});
     if(u===guardian.href)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+guardian.href+'"></head><main><h1>'+guardian.label+'</h1></main></html>'});
+    if(u===triageDoc)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+triageDoc+'"></head><main><h2 id="triage-example" tabindex="-1">Ticket scope and impact evidence fixture</h2></main></html>'});
     if(u===dispatchDoc)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h2 id="dispatch-example" tabindex="-1">Dispatch example fixture</h2></main></html>'});
     if(u===guide.split('#')[0]||u===dir||u===catalog)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="before-work">Destination fixture</h1></main></html>'});
     return req.abort();
@@ -110,6 +127,9 @@ async function main(){
    }
    assert.equal(networkTraffic.length,before);
    await page.keyboard.press('Tab');assert.equal(await page.locator(':focus').getAttribute('href'),guide);
+   await page.keyboard.press('Tab');assert.equal(await page.locator(':focus').getAttribute('href'),triage);
+   assert.equal(await page.locator(':focus').getAttribute('hreflang'),lang);
+   assert.equal(await page.locator(':focus').innerText(),triageLabels[lang]);
    await page.keyboard.press('Tab');assert.equal(await page.locator(':focus').getAttribute('href'),dir);
    await Promise.all([page.waitForURL(dir),page.keyboard.press('Enter')]);assert.equal(await page.locator('html').getAttribute('lang'),lang);
    await page.goBack();
@@ -132,7 +152,7 @@ async function main(){
    await page.goto('about:blank');
    assert.equal((await page.goto(url(l)+'#workload-calculator')).status(),200);
    await page.waitForFunction(()=>document.activeElement?.id==='workload-calculator',undefined,{timeout:5000});
-   for(const id of ['o','t','r','forecast','same-guide','directory-return','dispatch-example-link','apps-catalog']){
+   for(const id of ['o','t','r','forecast','same-guide','triage-evidence-link','directory-return','dispatch-example-link','apps-catalog']){
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').getAttribute('id'),id);
    }
@@ -159,6 +179,20 @@ async function main(){
    assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardian.href));
    console.log(lang+' '+width+'px: native SLA Guardian Tab/Enter language fixture OK');
    console.log(lang+' '+width+'px: 10 numeric cases, no network, native keyboard/guide/directory/dispatch and same-language catalog OK');
+   await page.goto(url(l)+'#workload-calculator');
+   await page.waitForFunction(()=>document.activeElement?.id==='workload-calculator');
+   assert.deepEqual(await Promise.all(ids.map(id=>page.locator('#'+id).inputValue())),['45','6','5']);
+   assert.equal(await page.locator('#out').innerText(),'');
+   for(const id of ['o','t','r','forecast','same-guide','triage-evidence-link']){
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').getAttribute('id'),id);
+   }
+   await Promise.all([page.waitForURL(triage),page.keyboard.press('Enter')]);
+   await page.waitForFunction(()=>document.activeElement?.id==='triage-example');
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),triageDoc);
+   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardian.href||x===triageDoc));
+   console.log(lang+' '+width+'px: native triage evidence keyboard and section focus passed');
    await page.close();
   }
  }finally{await browser.close();}
