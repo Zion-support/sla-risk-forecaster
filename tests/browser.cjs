@@ -1,4 +1,3 @@
-const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const data=require('../scripts/locales.json');
@@ -7,6 +6,48 @@ const base=site+'/sla-risk-forecaster/';
 const network=site+'/zion-app-network/';
 const url=l=>base+(l.route?'index-'+l.route+'.html':'');
 const files=Object.fromEntries(Object.values(data).map(l=>[url(l),fs.readFileSync(path.join(__dirname,'..',l.route?'index-'+l.route+'.html':'index.html'),'utf8')]));
+const guardianContracts={
+  "en": {
+    "file": "index.html",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/",
+    "label": "Check a ticket deadline"
+  },
+  "pt-BR": {
+    "file": "index-pt-br.html",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/pt/",
+    "label": "Confira o prazo de um chamado"
+  },
+  "es": {
+    "file": "index-es.html",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/es/",
+    "label": "Comprueba el plazo de un ticket"
+  },
+  "fr": {
+    "file": "index-fr.html",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/fr/",
+    "label": "Vérifier le délai d’un ticket"
+  },
+  "de": {
+    "file": "index-de.html",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/de/",
+    "label": "Ticketfrist prüfen"
+  }
+};
+function checkGuardianStatic(){
+ assert.deepEqual(Object.keys(guardianContracts).sort(),Object.keys(data).sort());
+ for(const [lang,l] of Object.entries(data)){
+  const g=guardianContracts[lang];
+  const html=files[url(l)];
+  const footer=html.match(/<footer>[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(footer,lang);
+  const links=[...footer.matchAll(/<a\b[^>]*>[^<]*<\/a>/g)].map(x=>x[0]);
+  assert.equal(links.length,3,lang);
+  assert.equal(links[1],'<a href="https://github.com/Zion-support/sla-risk-forecaster">GitHub</a>',lang);
+  assert.equal(links[2],'<a id="sla-guardian" href="'+g.href+'" hreflang="'+lang+'">'+g.label+'</a>',lang);
+  console.log(lang+': exact native Guardian link and footer order OK');
+ }
+}
+checkGuardianStatic();
 const cases=[
  [['45','6','5'],'4.69','98','high',false],
  [['8','1','1'],'1.00','45','medium',false],
@@ -20,6 +61,7 @@ const cases=[
  [['8','1','-1'],'-1.00','-45','low',true],
 ];
 async function main(){
+ const {chromium}=require('playwright');
  const browser=await chromium.launch();
  try{
   for(const width of [390,1366])for(const [lang,l] of Object.entries(data)){
@@ -28,11 +70,13 @@ async function main(){
    const dispatchDoc=site+'/smart-dispatch-optimizer/'+(l.route?'index-'+l.route+'.html':'');
    const dispatch=dispatchDoc+'#dispatch-example';
    const catalog=site+({'en':'/apps/','pt-BR':'/pt/apps/','es':'/es/apps/','fr':'/fr/apps/','de':'/de/apps/'})[lang];
+   const guardian=guardianContracts[lang];
    const networkTraffic=[];
    await page.route('**/*',req=>{
     const u=req.request().url();
     networkTraffic.push(u);
     if(files[u])return req.fulfill({contentType:'text/html; charset=utf-8',body:files[u]});
+    if(u===guardian.href)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+guardian.href+'"></head><main><h1>'+guardian.label+'</h1></main></html>'});
     if(u===dispatchDoc)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h2 id="dispatch-example" tabindex="-1">Dispatch example fixture</h2></main></html>'});
     if(u===guide.split('#')[0]||u===dir||u===catalog)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="before-work">Destination fixture</h1></main></html>'});
     return req.abort();
@@ -98,9 +142,25 @@ async function main(){
    await Promise.all([page.waitForURL(catalog),page.keyboard.press('Enter')]);
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
    assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog));
+   await page.goto(url(l));
+   const link=page.locator('#sla-guardian');
+   assert.equal(await link.count(),1);
+   assert.equal(await link.getAttribute('href'),guardian.href);
+   assert.equal(await link.getAttribute('hreflang'),lang);
+   assert.equal(await link.innerText(),guardian.label);
+   await page.locator('#apps-catalog').press('Tab');
+   assert.equal(await page.locator(':focus').getAttribute('href'),'https://github.com/Zion-support/sla-risk-forecaster');
+   await page.keyboard.press('Tab');
+   assert.equal(await page.locator('#sla-guardian:focus').count(),1);
+   await Promise.all([page.waitForURL(guardian.href),page.keyboard.press('Enter')]);
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),guardian.href);
+   assert.equal(await page.locator('h1').innerText(),guardian.label);
+   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardian.href));
+   console.log(lang+' '+width+'px: native SLA Guardian Tab/Enter language fixture OK');
    console.log(lang+' '+width+'px: 10 numeric cases, no network, native keyboard/guide/directory/dispatch and same-language catalog OK');
    await page.close();
   }
  }finally{await browser.close();}
 }
-main().catch(e=>{console.error(e);process.exitCode=1;});
+if(!process.argv.includes('--static-only'))main().catch(e=>{console.error(e);process.exitCode=1;});
