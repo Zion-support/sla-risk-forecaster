@@ -29,7 +29,9 @@
     ],
     "dispatchExample": "Fictional dispatch example: the nearest technician may not qualify",
     "guardian": "Check a ticket deadline",
-    "triageGuide": "If ticket scope or impact is unclear, review the evidence before estimating workload"
+    "triageGuide": "If ticket scope or impact is unclear, review the evidence before estimating workload",
+    "shiftNote": "The eight-hour assumption does not establish real coverage; verify the required qualifications and confirmed availability for the whole shift with the responsible person.",
+    "shiftLabel": "Review the fictional shift-coverage example before counting available technicians"
   },
   "pt-BR": {
     "route": "pt-br",
@@ -61,7 +63,9 @@
     ],
     "dispatchExample": "Exemplo fictício de despacho: o técnico mais próximo pode não ter a qualificação necessária",
     "guardian": "Confira o prazo de um chamado",
-    "triageGuide": "Se o escopo ou o impacto do chamado não estiver claro, revise as evidências antes de estimar a carga de trabalho"
+    "triageGuide": "Se o escopo ou o impacto do chamado não estiver claro, revise as evidências antes de estimar a carga de trabalho",
+    "shiftNote": "A premissa de oito horas não comprova a cobertura real; confirme com o responsável as qualificações exigidas e a disponibilidade para todo o turno.",
+    "shiftLabel": "Revise o exemplo fictício de cobertura do turno antes de contar os técnicos disponíveis"
   },
   "es": {
     "route": "es",
@@ -93,7 +97,9 @@
     ],
     "dispatchExample": "Ejemplo ficticio de asignación: el técnico más cercano puede no tener la cualificación necesaria",
     "guardian": "Comprueba el plazo de un ticket",
-    "triageGuide": "Si el alcance o el impacto del ticket no está claro, revisa las evidencias antes de estimar la carga de trabajo"
+    "triageGuide": "Si el alcance o el impacto del ticket no está claro, revisa las evidencias antes de estimar la carga de trabajo",
+    "shiftNote": "El supuesto de ocho horas no demuestra la cobertura real; confirma con la persona responsable las cualificaciones requeridas y la disponibilidad para todo el turno.",
+    "shiftLabel": "Revisa el ejemplo ficticio de cobertura del turno antes de contar los técnicos disponibles"
   },
   "fr": {
     "route": "fr",
@@ -125,7 +131,9 @@
     ],
     "dispatchExample": "Exemple fictif d’affectation : le technicien le plus proche n’a pas forcément les qualifications requises",
     "guardian": "Vérifier le délai d’un ticket",
-    "triageGuide": "Si le périmètre ou l’impact du ticket est incertain, vérifiez les éléments de preuve avant d’estimer la charge de travail"
+    "triageGuide": "Si le périmètre ou l’impact du ticket est incertain, vérifiez les éléments de preuve avant d’estimer la charge de travail",
+    "shiftNote": "L’hypothèse de huit heures n’établit pas la couverture réelle ; vérifiez avec la personne responsable les qualifications requises et la disponibilité pour tout le créneau.",
+    "shiftLabel": "Consultez l’exemple fictif de couverture du créneau avant de compter les techniciens disponibles"
   },
   "de": {
     "route": "de",
@@ -157,6 +165,8 @@
     ],
     "dispatchExample": "Fiktives Einsatzbeispiel: Die nächstgelegene Fachkraft ist nicht immer qualifiziert",
     "guardian": "Ticketfrist prüfen",
-    "triageGuide": "Wenn Umfang oder Auswirkungen eines Tickets unklar sind, prüfen Sie vor der Aufwandsschätzung die Nachweise"
+    "triageGuide": "Wenn Umfang oder Auswirkungen eines Tickets unklar sind, prüfen Sie vor der Aufwandsschätzung die Nachweise",
+    "shiftNote": "Die Acht-Stunden-Annahme belegt keine tatsächliche Abdeckung; klären Sie mit der verantwortlichen Person die erforderlichen Qualifikationen und bestätigte Verfügbarkeit für die gesamte Schicht.",
+    "shiftLabel": "Prüfen Sie das fiktive Beispiel zur Schichtabdeckung, bevor Sie verfügbare Fachkräfte zählen"
   }
 }

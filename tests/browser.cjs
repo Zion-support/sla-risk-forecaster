@@ -55,13 +55,26 @@ function checkTriageStatic(){
   const href=site+'/ticket-triage-ai/'+(l.route?'index-'+l.route+'.html':'')+'#triage-example';
   const links=[...main.matchAll(/<a id="triage-evidence-link" href="([^"]+)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
   assert.deepEqual(links.map(([,h,language,label])=>[h,language,label]),[[href,lang,triageLabels[lang]]],lang);
-  assert.deepEqual([...main.matchAll(/<a id="([^"]+)"/g)].map(x=>x[1]),['same-guide','triage-evidence-link','directory-return','dispatch-example-link'],lang);
+  assert.deepEqual([...main.matchAll(/<a id="([^"]+)"/g)].map(x=>x[1]),['same-guide','triage-evidence-link','directory-return','dispatch-example-link','shift-coverage-link'],lang);
   assert.equal((html.match(/id="triage-evidence-link"/g)||[]).length,1,lang);
  }
  console.log('Five native triage evidence link contracts passed');
 }
+const shiftLabels={"en":"Review the fictional shift-coverage example before counting available technicians","pt-BR":"Revise o exemplo fictício de cobertura do turno antes de contar os técnicos disponíveis","es":"Revisa el ejemplo ficticio de cobertura del turno antes de contar los técnicos disponibles","fr":"Consultez l’exemple fictif de couverture du créneau avant de compter les techniciens disponibles","de":"Prüfen Sie das fiktive Beispiel zur Schichtabdeckung, bevor Sie verfügbare Fachkräfte zählen"};
+const shiftDoc=l=>network+'app-network-batch78-oct04'+(l.route?'-'+l.route:'')+'.html';
+function checkShiftStatic(){
+ for(const [lang,l] of Object.entries(data)){
+  const html=files[url(l)];
+  const main=html.match(/<main>[\s\S]*?<\/main>/)[0];
+  const links=[...main.matchAll(/<a id="shift-coverage-link" href="([^"]+)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(([,h,language,label])=>[h,language,label]),[[shiftDoc(l)+'#shift-qualification-example',lang,shiftLabels[lang]]],lang);
+  assert.equal((html.match(/id="shift-coverage-link"/g)||[]).length,1,lang);
+ }
+ console.log('Five native shift coverage link contracts passed');
+}
 checkGuardianStatic();
 checkTriageStatic();
+checkShiftStatic();
 const cases=[
  [['45','6','5'],'4.69','98','high',false],
  [['8','1','1'],'1.00','45','medium',false],
@@ -94,6 +107,7 @@ async function main(){
     if(files[u])return req.fulfill({contentType:'text/html; charset=utf-8',body:files[u]});
     if(u===guardian.href)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+guardian.href+'"></head><main><h1>'+guardian.label+'</h1></main></html>'});
     if(u===triageDoc)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+triageDoc+'"></head><main><h2 id="triage-example" tabindex="-1">Ticket scope and impact evidence fixture</h2></main></html>'});
+    if(u===shiftDoc(l))return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+shiftDoc(l)+'"></head><main><article id="shift-qualification-example" tabindex="-1"><h2>Shift coverage fixture</h2></article></main></html>'});
     if(u===dispatchDoc)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h2 id="dispatch-example" tabindex="-1">Dispatch example fixture</h2></main></html>'});
     if(u===guide.split('#')[0]||u===dir||u===catalog)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="before-work">Destination fixture</h1></main></html>'});
     return req.abort();
@@ -152,7 +166,7 @@ async function main(){
    await page.goto('about:blank');
    assert.equal((await page.goto(url(l)+'#workload-calculator')).status(),200);
    await page.waitForFunction(()=>document.activeElement?.id==='workload-calculator',undefined,{timeout:5000});
-   for(const id of ['o','t','r','forecast','same-guide','triage-evidence-link','directory-return','dispatch-example-link','apps-catalog']){
+   for(const id of ['o','t','r','forecast','same-guide','triage-evidence-link','directory-return','dispatch-example-link','shift-coverage-link','apps-catalog']){
     await page.keyboard.press('Tab');
     assert.equal(await page.locator(':focus').getAttribute('id'),id);
    }
@@ -193,6 +207,30 @@ async function main(){
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),triageDoc);
    assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardian.href||x===triageDoc));
    console.log(lang+' '+width+'px: native triage evidence keyboard and section focus passed');
+   await page.goto(url(l)+'#workload-calculator');
+   await page.waitForFunction(()=>document.activeElement?.id==='workload-calculator');
+   const initial=await Promise.all(ids.map(id=>page.locator('#'+id).inputValue()));
+   assert.deepEqual(initial,['45','6','5']);
+   assert.equal(await page.locator('#out').innerText(),'');
+   for(const id of ['o','t','r','forecast','same-guide','triage-evidence-link','directory-return','dispatch-example-link','shift-coverage-link']){
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').getAttribute('id'),id);
+   }
+   const coverage=page.locator('#shift-coverage-link:focus');
+   assert.equal(await coverage.getAttribute('href'),shiftDoc(l)+'#shift-qualification-example');
+   assert.equal(await coverage.getAttribute('hreflang'),lang);
+   assert.equal(await coverage.innerText(),shiftLabels[lang]);
+   assert.equal(await coverage.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
+   await Promise.all([page.waitForURL(shiftDoc(l)+'#shift-qualification-example'),page.keyboard.press('Enter')]);
+   await page.waitForFunction(()=>document.activeElement?.id==='shift-qualification-example');
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),shiftDoc(l));
+   await page.goBack();
+   assert.equal(page.url(),url(l)+'#workload-calculator');
+   assert.deepEqual(await Promise.all(ids.map(id=>page.locator('#'+id).inputValue())),initial);
+   assert.equal(await page.locator('#out').innerText(),'');
+   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardian.href||x===triageDoc||x===shiftDoc(l)));
+   console.log(lang+' '+width+'px: native shift coverage and Back; calculator defaults preserved');
    await page.close();
   }
  }finally{await browser.close();}
