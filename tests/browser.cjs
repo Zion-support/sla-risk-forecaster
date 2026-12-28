@@ -9,29 +9,36 @@ const files=Object.fromEntries(Object.values(data).map(l=>[url(l),fs.readFileSyn
 const guardianContracts={
   "en": {
     "file": "index.html",
-    "href": "https://ziontechgroup.com/sla-forecast-guardian/",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/#main",
     "label": "Check a ticket deadline"
   },
   "pt-BR": {
     "file": "index-pt-br.html",
-    "href": "https://ziontechgroup.com/sla-forecast-guardian/pt/",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/pt/#main",
     "label": "Confira o prazo de um chamado"
   },
   "es": {
     "file": "index-es.html",
-    "href": "https://ziontechgroup.com/sla-forecast-guardian/es/",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/es/#main",
     "label": "Comprueba el plazo de un ticket"
   },
   "fr": {
     "file": "index-fr.html",
-    "href": "https://ziontechgroup.com/sla-forecast-guardian/fr/",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/fr/#main",
     "label": "Vérifier le délai d’un ticket"
   },
   "de": {
     "file": "index-de.html",
-    "href": "https://ziontechgroup.com/sla-forecast-guardian/de/",
+    "href": "https://ziontechgroup.com/sla-forecast-guardian/de/#main",
     "label": "Ticketfrist prüfen"
   }
+};
+const deadlineCopy={
+  "en": "Separate fictional example: 2 open tickets × 4 average hours ÷ (1 technician × 8) gives a ratio of 1.00 and an index of 45%. If ticket A has 1 hour left in its agreed window and ticket B has 6, this aggregate index cannot identify which ticket’s deadline is closer. Check each ticket’s contractual service clock, elapsed time, impact and owner separately. The deadline tool uses a different heuristic, does not receive these inputs or authorize action.",
+  "pt-BR": "Exemplo fictício separado: 2 chamados abertos × 4 horas médias ÷ (1 técnico × 8) dão relação de 1,00 e índice de 45%. Se resta 1 hora do prazo acordado para o chamado A e 6 para B, o índice agregado não identifica qual prazo está mais próximo. Confira separadamente o relógio contratual, o tempo decorrido, o impacto e o responsável de cada chamado. A ferramenta de prazo usa outra heurística, não recebe estes dados nem autoriza ações.",
+  "es": "Ejemplo ficticio independiente: 2 incidencias abiertas × 4 horas medias ÷ (1 técnico × 8) dan una relación de 1,00 y un índice del 45%. Si a la incidencia A le queda 1 hora del plazo acordado y a B le quedan 6, este índice agregado no identifica qué plazo está más cerca. Comprueba por separado el reloj de servicio contractual, el tiempo transcurrido, el impacto y la persona responsable de cada incidencia. La herramienta de plazos usa otra heurística, no recibe estos datos ni autoriza acciones.",
+  "fr": "Exemple fictif distinct : 2 tickets ouverts × 4 heures en moyenne ÷ (1 technicien × 8) donnent un rapport de 1,00 et un indice de 45 %. Si le ticket A dispose encore de 1 heure sur le délai convenu et B de 6 heures, cet indice agrégé ne permet pas de savoir quelle échéance est la plus proche. Vérifiez séparément les horaires de service contractuels, le temps écoulé, l’impact et la personne responsable de chaque ticket. L’outil de délai utilise une autre heuristique, ne reçoit pas ces données et n’autorise aucune action.",
+  "de": "Separates fiktives Beispiel: 2 offene Tickets × 4 durchschnittliche Stunden ÷ (1 Fachkraft × 8) ergeben ein Verhältnis von 1,00 und einen Index von 45 %. Wenn Ticket A noch 1 Stunde der vereinbarten Frist hat und B noch 6 Stunden, zeigt dieser Gesamtindex nicht, welche Frist näher liegt. Prüfen Sie die vertragliche Servicezeit, die verstrichene Zeit, die Auswirkungen und die zuständige Person je Ticket getrennt. Das Fristenwerkzeug nutzt eine andere Heuristik, erhält diese Eingaben nicht und genehmigt keine Maßnahmen."
 };
 function checkGuardianStatic(){
  assert.deepEqual(Object.keys(guardianContracts).sort(),Object.keys(data).sort());
@@ -43,7 +50,11 @@ function checkGuardianStatic(){
   const links=[...footer.matchAll(/<a\b[^>]*>[^<]*<\/a>/g)].map(x=>x[0]);
   assert.equal(links.length,3,lang);
   assert.equal(links[1],'<a href="https://github.com/Zion-support/sla-risk-forecaster">GitHub</a>',lang);
-  assert.equal(links[2],'<a id="sla-guardian" href="'+g.href+'" hreflang="'+lang+'">'+g.label+'</a>',lang);
+  assert.equal(links[2],'<a id="sla-guardian" href="'+g.href+'" lang="'+lang+'" hreflang="'+lang+'" aria-describedby="deadline-note">'+g.label+'</a>',lang);
+  assert.equal(l.deadlineNote,deadlineCopy[lang],lang);
+  assert.deepEqual([...footer.matchAll(/<p id="deadline-note">([^<]+)<\/p>/g)].map(m=>m[1]),[deadlineCopy[lang]],lang);
+  assert.equal((html.match(/<a\b/g)||[]).length,13,lang);
+  assert.equal((html.match(/\bid="sla-guardian"/g)||[]).length,1,lang);
   console.log(lang+': exact native Guardian link and footer order OK');
  }
 }
@@ -92,6 +103,7 @@ const cases=[
  [['45','6','5'],'4.69','98','high',false],
  [['24','1','1'],'3.00','98','high',false],
  [['8','1','1'],'1.00','45','medium',false],
+ [['2','1','4'],'1.00','45','medium',false],
  [['2','3','8'],'0.67','30','low',false],
  [['4','3','8'],'1.33','60','medium',false],
  [['0','6','0'],'0.00','0','low',false],
@@ -113,13 +125,13 @@ async function main(){
    const triageDoc=site+'/ticket-triage-ai/'+(l.route?'index-'+l.route+'.html':'');
    const triage=triageDoc+'#triage-example';
    const catalog=site+({'en':'/apps/','pt-BR':'/pt/apps/','es':'/es/apps/','fr':'/fr/apps/','de':'/de/apps/'})[lang];
-   const guardian=guardianContracts[lang];
+   const guardian=guardianContracts[lang], guardianDoc=guardian.href.split('#')[0];
    const networkTraffic=[];
    await page.route('**/*',req=>{
     const u=req.request().url();
     networkTraffic.push(u);
     if(files[u])return req.fulfill({contentType:'text/html; charset=utf-8',body:files[u]});
-    if(u===guardian.href)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+guardian.href+'"></head><main><h1>'+guardian.label+'</h1></main></html>'});
+    if(u===guardianDoc && req.request().method()==='GET')return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+guardianDoc+'"></head><main id="main" tabindex="-1"><h1>'+guardian.label+'</h1><form><input type="number" id="v0" value="8"><input type="number" id="v1" value="5"><input type="number" id="v2" value="20"><section id="result">58 / 99</section></form></main></html>'});
     if(u===triageDoc)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+triageDoc+'"></head><main><h2 id="triage-example" tabindex="-1">Ticket scope and impact evidence fixture</h2></main></html>'});
     if(u===shiftDoc(l))return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+shiftDoc(l)+'"></head><main><article id="shift-qualification-example" tabindex="-1"><h2>Shift coverage fixture</h2></article></main></html>'});
     if(u===dispatchDoc)return req.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h2 id="dispatch-example" tabindex="-1">Dispatch example fixture</h2></main></html>'});
@@ -198,17 +210,29 @@ async function main(){
    assert.equal(await link.getAttribute('href'),guardian.href);
    assert.equal(await link.getAttribute('hreflang'),lang);
    assert.equal(await link.innerText(),guardian.label);
+   assert.equal(await link.getAttribute('lang'),lang);
+   assert.equal(await link.getAttribute('aria-describedby'),'deadline-note');
+   assert.equal(await page.locator('#deadline-note').innerText(),deadlineCopy[lang]);
+   const beforeGuardian=await Promise.all(ids.map(id=>page.locator('#'+id).inputValue()));
+   assert.deepEqual(beforeGuardian,['45','6','5']);
+   assert.equal(await page.locator('#out').innerText(),'');
    await page.locator('#apps-catalog').press('Tab');
    assert.equal(await page.locator(':focus').getAttribute('href'),'https://github.com/Zion-support/sla-risk-forecaster');
    await page.keyboard.press('Tab');
    assert.equal(await page.locator('#sla-guardian:focus').count(),1);
    await Promise.all([page.waitForURL(guardian.href),page.keyboard.press('Enter')]);
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
-   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),guardian.href);
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),guardianDoc);
+   await page.locator('#main:focus').waitFor({state:'visible'});
+   assert.deepEqual(await Promise.all(['v0','v1','v2'].map(id=>page.locator('#'+id).inputValue())),['8','5','20']);
+   assert.equal(await page.locator('#result').innerText(),'58 / 99');
    assert.equal(await page.locator('h1').innerText(),guardian.label);
-   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardian.href));
-   console.log(lang+' '+width+'px: native SLA Guardian Tab/Enter language fixture OK');
-   console.log(lang+' '+width+'px: 11 numeric cases, no network, native keyboard/guide/directory/dispatch and same-language catalog OK');
+   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardianDoc));
+   await page.goBack(); await page.waitForURL(url(l));
+   assert.deepEqual(await Promise.all(ids.map(id=>page.locator('#'+id).inputValue())),beforeGuardian);
+   assert.equal(await page.locator('#out').innerText(),'');
+   console.log(lang+' '+width+'px: native SLA Guardian Tab/Enter focus/defaults/Back fixture OK');
+   console.log(lang+' '+width+'px: 12 numeric cases, no network, native keyboard/guide/directory/dispatch and same-language catalog OK');
    await page.goto(url(l)+'#workload-calculator');
    await page.waitForFunction(()=>document.activeElement?.id==='workload-calculator');
    assert.deepEqual(await Promise.all(ids.map(id=>page.locator('#'+id).inputValue())),['45','6','5']);
@@ -221,7 +245,7 @@ async function main(){
    await page.waitForFunction(()=>document.activeElement?.id==='triage-example');
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),triageDoc);
-   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardian.href||x===triageDoc));
+   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardianDoc||x===triageDoc));
    console.log(lang+' '+width+'px: native triage evidence keyboard and section focus passed');
    await page.goto(url(l)+'#workload-calculator');
    await page.waitForFunction(()=>document.activeElement?.id==='workload-calculator');
@@ -245,7 +269,7 @@ async function main(){
    assert.equal(page.url(),url(l)+'#workload-calculator');
    assert.deepEqual(await Promise.all(ids.map(id=>page.locator('#'+id).inputValue())),initial);
    assert.equal(await page.locator('#out').innerText(),'');
-   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardian.href||x===triageDoc||x===shiftDoc(l)));
+   assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardianDoc||x===triageDoc||x===shiftDoc(l)));
    console.log(lang+' '+width+'px: native shift coverage and Back; calculator defaults preserved');
    await page.close();
   }
