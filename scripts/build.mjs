@@ -19,6 +19,7 @@ for(const [lang,l] of Object.entries(data)){
  const html=['<!doctype html>','<html lang="'+lang+'">','<head>','<meta charset="utf-8">','<meta name="viewport" content="width=device-width, initial-scale=1">','<title>'+title+' | Zion Tech Group</title>','<meta name="description" content="'+intro+'">','<link rel="canonical" href="'+base+route(l)+'">',...seo,'<link rel="alternate" hreflang="x-default" href="'+base+'">','<style>'+css+'</style>','</head>','<body>',
   '<header><h1>'+title+'</h1><p>'+intro+'</p><nav aria-label="'+nav+'">'+links.join('')+'</nav></header>',
   '<main><section aria-labelledby="workload-calculator"><h2 id="workload-calculator" tabindex="-1">'+heading+'</h2><p id="input-help">'+help+'</p>',
+  '<p id="index-method">'+esc(l.method)+'</p>',
   '<div class="by-input" aria-describedby="input-help"><label>'+open+': <input id="o" type="number" value="45"></label><label>'+tech+': <input id="t" type="number" value="6"></label><label>'+hours+': <input id="r" type="number" value="5"></label></div>',
   '<button id="forecast" type="button">'+calculate+'</button><div id="out" role="status" aria-live="polite" '+Object.entries(result).map(([k,v])=>'data-'+k+'="'+v+'"').join(' ')+'></div></section>',
   '<p><a id="same-guide" href="'+network+l.guide+'" hreflang="'+lang+'">'+guide+'</a></p><p><a id="triage-evidence-link" href="'+site+'/ticket-triage-ai/'+route(l)+'#triage-example" hreflang="'+lang+'">'+esc(l.triageGuide)+'</a></p><p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+dir+'</a></p>',
