@@ -14,7 +14,7 @@ for(const [lang,l] of Object.entries(data)){
  const seo=Object.entries(data).map(([k,v])=>'<link rel="alternate" hreflang="'+k+'" href="'+base+route(v)+'">');
  const links=Object.entries(data).map(([k,v])=>'<a hreflang="'+k+'" lang="'+k+'" href="./'+route(v)+'"'+(k===lang?' aria-current="page"':'')+'>'+esc(v.language)+'</a>');
  const result={ratio,capacity,index,options,high,medium,low,'invalid-message':invalid,contact};
- const guardian=site+'/sla-forecast-guardian/'+(lang==='en'?'':l.directory+'/');
+ const guardian=site+'/sla-forecast-guardian/'+(lang==='en'?'':l.directory+'/')+'#main';
  const catalog=site+(lang==='en'?'':'/'+l.directory)+'/apps/';
  const html=['<!doctype html>','<html lang="'+lang+'">','<head>','<meta charset="utf-8">','<meta name="viewport" content="width=device-width, initial-scale=1">','<title>'+title+' | Zion Tech Group</title>','<meta name="description" content="'+intro+'">','<link rel="canonical" href="'+base+route(l)+'">',...seo,'<link rel="alternate" hreflang="x-default" href="'+base+'">','<style>'+css+'</style>','</head>','<body>',
   '<header><h1>'+title+'</h1><p>'+intro+'</p><nav aria-label="'+nav+'">'+links.join('')+'</nav></header>',
@@ -25,7 +25,7 @@ for(const [lang,l] of Object.entries(data)){
   '<p><a id="same-guide" href="'+network+l.guide+'" hreflang="'+lang+'">'+guide+'</a></p><p><a id="triage-evidence-link" href="'+site+'/ticket-triage-ai/'+route(l)+'#triage-example" hreflang="'+lang+'">'+esc(l.triageGuide)+'</a></p><p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+dir+'</a></p>',
   '<p><a id="dispatch-example-link" href="'+site+'/smart-dispatch-optimizer/'+route(l)+'#dispatch-example" hreflang="'+lang+'">'+esc(l.dispatchExample)+'</a></p>',
   '<p>'+esc(l.shiftNote)+' <a id="shift-coverage-link" href="'+network+'app-network-batch78-oct04'+(l.route?'-'+l.route:'')+'.html#shift-qualification-example" hreflang="'+lang+'">'+esc(l.shiftLabel)+'</a>.</p>',
-  '</main><footer><p><a id="apps-catalog" href="'+catalog+'" hreflang="'+lang+'">← '+hub+'</a> · <a href="'+repo+'">GitHub</a> · <a id="sla-guardian" href="'+guardian+'" hreflang="'+lang+'">'+esc(l.guardian)+'</a></p></footer>',
+  '</main><footer><p id="deadline-note">'+esc(l.deadlineNote)+'</p><p><a id="apps-catalog" href="'+catalog+'" hreflang="'+lang+'">← '+hub+'</a> · <a href="'+repo+'">GitHub</a> · <a id="sla-guardian" href="'+guardian+'" lang="'+lang+'" hreflang="'+lang+'" aria-describedby="deadline-note">'+esc(l.guardian)+'</a></p></footer>',
   '<script>'+runtime+'</script>','</body>','</html>',''].join('\n');
  const out=new URL('../'+(route(l)||'index.html'),import.meta.url);
  if(process.argv.includes('--check')){if(readFileSync(out,'utf8')!==html)throw Error('Refresh '+out.pathname);}else writeFileSync(out,html);
