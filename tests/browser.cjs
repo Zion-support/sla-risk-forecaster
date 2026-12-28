@@ -72,11 +72,25 @@ function checkShiftStatic(){
  }
  console.log('Five native shift coverage link contracts passed');
 }
+const methodCopy={"en":"Method: workload ratio = open tickets × average hours ÷ (available technicians × 8). The index is the unrounded ratio × 45, rounded to a whole number and capped at 98. Fictional example: displayed ratios of 3.00 and 4.69 both give 98%. The percent sign is only the index scale, not a breach probability; no seven-day schedule or ticket history is modelled. Compare the workload ratio when the index is capped.","pt-BR":"Método: relação carga/capacidade = chamados abertos × horas médias ÷ (técnicos disponíveis × 8). O índice é a relação sem arredondamento × 45, arredondada para um inteiro e limitada a 98. Exemplo fictício: as relações exibidas 3,00 e 4,69 resultam ambas em 98%. O símbolo de porcentagem é apenas a escala do índice, não uma probabilidade de violação; não se modela um cronograma nem um histórico de chamados de sete dias. Compare a relação carga/capacidade quando o índice atingir o limite.","es":"Método: relación carga/capacidad = incidencias abiertas × horas medias ÷ (técnicos disponibles × 8). El índice es la relación sin redondear × 45, redondeada a un entero y limitada a 98. Ejemplo ficticio: las relaciones mostradas de 3,00 y 4,69 dan ambas un 98%. El símbolo de porcentaje indica solo la escala del índice, no una probabilidad de incumplimiento; no se modela un calendario ni un historial de incidencias de siete días. Compara la relación carga/capacidad cuando el índice alcance el límite.","fr":"Méthode : rapport charge/capacité = tickets ouverts × durée moyenne en heures ÷ (techniciens disponibles × 8). L’indice correspond au rapport non arrondi × 45, arrondi à l’entier et plafonné à 98. Exemple fictif : les rapports affichés de 3,00 et 4,69 donnent tous deux 98%. Le signe pourcentage indique seulement l’échelle de l’indice, pas une probabilité de manquement ; aucun planning ni historique de tickets sur sept jours n’est modélisé. Comparez le rapport charge/capacité lorsque l’indice atteint le plafond.","de":"Methode: Verhältnis Arbeitslast zu Kapazität = offene Tickets × mittlere Stunden ÷ (verfügbare Fachkräfte × 8). Der Index ist das ungerundete Verhältnis × 45, auf eine ganze Zahl gerundet und auf 98 begrenzt. Fiktives Beispiel: Die angezeigten Verhältnisse 3,00 und 4,69 ergeben beide 98%. Das Prozentzeichen kennzeichnet nur die Indexskala, keine Verstoßwahrscheinlichkeit; ein Sieben-Tage-Plan oder eine Ticket-Historie über sieben Tage wird nicht modelliert. Vergleichen Sie bei Erreichen der Obergrenze das Verhältnis von Arbeitslast zu Kapazität."};
+function checkMethodStatic(input=files){
+ for(const [lang,l] of Object.entries(data)){
+  const html=input[url(l)];
+  assert.equal(l.method,methodCopy[lang],lang);
+  assert.deepEqual([...html.matchAll(/<p id="index-method">([^<]+)<\/p>/g)].map(m=>m[1]),[methodCopy[lang]],lang);
+  assert.ok(html.indexOf('id="index-method"')<html.indexOf('id="o"'),lang);
+ }
+}
+checkMethodStatic();
+assert.throws(()=>checkMethodStatic({...files,[url(data['pt-BR'])]:files[url(data['pt-BR'])].replace(' limitada a 98',' sem limite')}));
+assert.throws(()=>checkMethodStatic({...files,[url(data['fr'])]:files[url(data['fr'])].replace(/<p id="index-method">[^<]+<\/p>/,'')}));
+console.log('Five localized one-shift index method contracts passed; cap removal and missing method mutants rejected');
 checkGuardianStatic();
 checkTriageStatic();
 checkShiftStatic();
 const cases=[
  [['45','6','5'],'4.69','98','high',false],
+ [['24','1','1'],'3.00','98','high',false],
  [['8','1','1'],'1.00','45','medium',false],
  [['2','3','8'],'0.67','30','low',false],
  [['4','3','8'],'1.33','60','medium',false],
@@ -119,6 +133,8 @@ async function main(){
    assert.equal(await page.locator('nav [aria-current=page]').getAttribute('hreflang'),lang);
    assert.equal(await page.locator('form,iframe,input:not([type=number]),script[src]').count(),0);
    assert.equal(await page.locator('#out').innerText(),'');
+   assert.equal(await page.locator('#index-method').innerText(),methodCopy[lang]);
+   assert.equal(await page.locator('#index-method').isVisible(),true);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
    const ids=['o','t','r'];
    for(const i of [...ids,'forecast']){
@@ -192,7 +208,7 @@ async function main(){
    assert.equal(await page.locator('h1').innerText(),guardian.label);
    assert(networkTraffic.every(x=>Object.hasOwn(files,x)||x===dir||x===guide.split('#')[0]||x===dispatchDoc||x===catalog||x===guardian.href));
    console.log(lang+' '+width+'px: native SLA Guardian Tab/Enter language fixture OK');
-   console.log(lang+' '+width+'px: 10 numeric cases, no network, native keyboard/guide/directory/dispatch and same-language catalog OK');
+   console.log(lang+' '+width+'px: 11 numeric cases, no network, native keyboard/guide/directory/dispatch and same-language catalog OK');
    await page.goto(url(l)+'#workload-calculator');
    await page.waitForFunction(()=>document.activeElement?.id==='workload-calculator');
    assert.deepEqual(await Promise.all(ids.map(id=>page.locator('#'+id).inputValue())),['45','6','5']);
